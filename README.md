@@ -54,6 +54,8 @@ The main entry points are:
 
 ```text
 projects/shared/visual_dsrl/source/train_visual_dsrl_125k.py
+projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py
+projects/shared/visual_dsrl/eval_scripts/run_visual_eval_200.sh
 projects/shared/lift_transport_pipeline/source/run_pipeline.py
 projects/shared/lift_transport_pipeline/source/evaluate.py
 projects/behavior_distillation/source/dppo/agent/pretrain/train_distill_diffusion_agent.py
@@ -63,9 +65,9 @@ The original configurations contain paths to the research server and are preserv
 
 ## Evaluation Contract
 
-The latest evaluations for all four tasks use a single-decode physical-action contract: the caller decodes the selected noise once with the frozen visual policy, then forwards the resulting physical action to the environment. The Can and Square utilities explicitly count the diffusion-policy calls and verify one decode per action chunk. The Lift and Transport evaluator additionally checks that the environment wrapper performs no second decode.
+The latest evaluations for all four tasks use a single-decode physical-action contract: the caller decodes the selected noise once with the frozen visual policy, then forwards the resulting physical action to the environment. The Can and Square 200-episode evaluator explicitly uses `action_input_mode="physical"`, counts the diffusion-policy calls, requires zero wrapper-side decodes, and verifies the physical-action hashes received by every environment worker. The Lift and Transport evaluator applies the same action contract.
 
-Paired DP and DSRL comparisons use the same base Diffusion Policy and matched simulator initial states. Protocol details and older evaluator variants are documented in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
+Paired DP and DSRL comparisons use the same base Diffusion Policy and matched simulator initial states. The formal Can/Square protocol runs 10 workers with 20 episodes per worker for each method and compares all 200 per-episode simulator-state hashes. Protocol details are documented in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
 
 ## References
 

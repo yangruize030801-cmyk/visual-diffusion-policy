@@ -40,6 +40,15 @@ python "$SOURCE/train_visual_dsrl_125k.py" \
 
 Use `projects/square/config/dsrl.yaml` for Square. Run the corresponding preflight script before a long training job.
 
+The formal paired Can/Square evaluation is implemented in `projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py`. On the original research server, run both tasks with:
+
+```bash
+bash /home/yrz/visual_dsrl_na/eval_scripts/run_visual_eval_200.sh \
+  /home/yrz/visual_dsrl_na/eval/visual_dp_dsrl_200_physical
+```
+
+For each task and method, the evaluator uses 10 parallel workers and 20 episodes per worker. It refuses to produce a completion record unless all 200 DP and DSRL initial-state hashes match, each action chunk is decoded exactly once, the environment wrapper performs zero additional decodes, and every worker receives the decoded physical action unchanged.
+
 ## Lift and Transport
 
 The shared pipeline is in `projects/shared/lift_transport_pipeline/source`. The task-specific configurations are:

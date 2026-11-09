@@ -30,10 +30,10 @@ DSRL-NA 有三类更新：
 
 四个任务最新使用的正式评估遵循同一个动作约定：DSRL actor 选择初始噪声，冻结的视觉 Diffusion Policy 在调用方解码一次，得到的物理动作直接发送给环境。
 
-Can/Square 的最新工具 `projects/shared/visual_dsrl/videos_ppt/source/render_can_square_pairs.py` 和 `render_can_square_visual10.py` 通过 forward hook 统计 Diffusion Policy 调用次数，要求每个动作块只发生一次解码，并记录物理动作转发验证结果。成对比较还检查 DP 与 DSRL 的初始模拟器状态一致。
+Can/Square 的正式 200-episode 入口为 `projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py`。每种方法使用 10 个并行 worker，每个 worker 跑 20 个 episode。评估器显式设置 `action_input_mode='physical'`，通过 forward hook 要求每批动作只调用一次冻结 DP，要求环境包装器的解码次数为零，并比较主进程发送动作与每个 worker 实际接收动作的 SHA-256。DP 与 DSRL 的 200 个初始模拟器状态按 `(worker, episode)` 逐一比较，全部一致后才写入完成记录。
+
+Can/Square 的视频工具 `projects/shared/visual_dsrl/videos_ppt/source/render_can_square_pairs.py` 和 `render_can_square_visual10.py` 使用同一单次解码约定，并额外记录逐 rollout 的视频与动作轨迹。
 
 Lift/Transport 的 `projects/shared/lift_transport_pipeline/source/evaluate.py` 显式使用 `action_input_mode='physical'`，在调用方解码一次，并要求包装器解码次数为零以及物理动作原样转发。成对审计检查两种方法使用相同的基础 DP 哈希和每个 episode 的初始状态哈希。
 
-仓库仍保留部分更早的评估脚本，用于记录代码演进。这些旧入口没有用于最新汇报结果，也不能用于判断最新 Can/Square 实验的动作传递方式。
-
-此次整理未修改训练/评估算法，也未重跑实验。性能结果应按具体脚本、运行配置、checkpoint 和输出审计记录判断。
+性能结果应按正式评估器、运行配置、checkpoint 哈希和输出审计记录共同判断。只有代码存在或小规模自检通过，不能代替完整的 200-episode 结果。

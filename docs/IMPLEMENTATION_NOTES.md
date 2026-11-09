@@ -28,10 +28,12 @@ DSRL-NA 有三类更新：
 
 ## 评估版本与动作接口
 
-历史 Can/Square 入口 `projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py` 和 `projects/square/source/square_visual_paired_eval.py` 按服务器原样归档。其 DP 分支先调用 `visual_policy`，再把动作传入未显式指定 `action_input_mode` 的包装器；包装器默认接收噪声，因此源码存在再次解码的路径。单独看到训练 YAML 的 `physical` 设置不能证明另一个评估入口也使用该设置。
+四个任务最新使用的正式评估遵循同一个动作约定：DSRL actor 选择初始噪声，冻结的视觉 Diffusion Policy 在调用方解码一次，得到的物理动作直接发送给环境。
 
-上述判断针对这两个保留的历史脚本，不能据此认定 PPT 的全部 200-rollout 结果都由这两个版本产生，也不能套用到后续 Lift/Transport 评估。
+Can/Square 的最新工具 `projects/shared/visual_dsrl/videos_ppt/source/render_can_square_pairs.py` 和 `render_can_square_visual10.py` 通过 forward hook 统计 Diffusion Policy 调用次数，要求每个动作块只发生一次解码，并记录物理动作转发验证结果。成对比较还检查 DP 与 DSRL 的初始模拟器状态一致。
 
-Lift/Transport 后续 `projects/shared/lift_transport_pipeline/source/evaluate.py` 显式将包装器设为 `physical`，在调用者中解码一次，并检查包装器解码次数为零和物理动作原样转发。成对审计检查两种方法的基础 DP 哈希，以及每个 episode 的模拟器初始状态哈希。已有正式记录包含每种方法每个任务 200 个 episode。
+Lift/Transport 的 `projects/shared/lift_transport_pipeline/source/evaluate.py` 显式使用 `action_input_mode='physical'`，在调用方解码一次，并要求包装器解码次数为零以及物理动作原样转发。成对审计检查两种方法使用相同的基础 DP 哈希和每个 episode 的初始状态哈希。
+
+仓库仍保留部分更早的评估脚本，用于记录代码演进。这些旧入口没有用于最新汇报结果，也不能用于判断最新 Can/Square 实验的动作传递方式。
 
 此次整理未修改训练/评估算法，也未重跑实验。性能结果应按具体脚本、运行配置、checkpoint 和输出审计记录判断。

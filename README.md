@@ -2,7 +2,7 @@
 
 Research code for visual Diffusion Policy and reinforcement-learning-based diffusion steering on the four robosuite tasks **Lift**, **Can**, **Square**, and **Transport**.
 
-The repository contains the task pipelines, visual DSRL-NA implementation, and a separate privileged-teacher-to-visual-student behavior-distillation pipeline. It preserves the source snapshots used in the experiments together with their configuration files and upstream provenance.
+The repository contains the task pipelines, visual DSRL-NA implementation, and a separate privileged-teacher-to-visual-student behavior-distillation pipeline. It preserves the exact source code and configurations used in the experiments.
 
 ## Overview
 
@@ -63,9 +63,9 @@ The original configurations contain paths to the research server and are preserv
 
 ## Evaluation Contract
 
-The formal Lift and Transport evaluator uses `action_input_mode: physical`: the caller decodes the selected noise once with the frozen visual policy, then forwards the resulting physical action to the environment. The paired audit uses the same base policy and initial simulator state for the DP and DSRL rollouts.
+The latest evaluations for all four tasks use a single-decode physical-action contract: the caller decodes the selected noise once with the frozen visual policy, then forwards the resulting physical action to the environment. The Can and Square utilities explicitly count the diffusion-policy calls and verify one decode per action chunk. The Lift and Transport evaluator additionally checks that the environment wrapper performs no second decode.
 
-The historical Can/Square evaluator scripts are preserved as source snapshots. Their action-routing assumptions are documented separately in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
+Paired DP and DSRL comparisons use the same base Diffusion Policy and matched simulator initial states. Protocol details and older evaluator variants are documented in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
 
 ## References
 

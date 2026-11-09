@@ -28,10 +28,10 @@ DSRL-NA 有三类更新：
 
 ## 评估版本与动作接口
 
-历史 Can/Square 入口 `projects/visual_dsrl/eval_scripts/visual_paired_eval_200.py` 和 `source/square_visual_paired_eval.py` 按服务器原样归档。其 DP 分支先调用 `visual_policy`，再把动作传入未显式指定 `action_input_mode` 的包装器；包装器默认接收噪声，因此源码存在再次解码的路径。单独看到训练 YAML 的 `physical` 设置不能证明另一个评估入口也使用该设置。
+历史 Can/Square 入口 `projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py` 和 `projects/square/source/square_visual_paired_eval.py` 按服务器原样归档。其 DP 分支先调用 `visual_policy`，再把动作传入未显式指定 `action_input_mode` 的包装器；包装器默认接收噪声，因此源码存在再次解码的路径。单独看到训练 YAML 的 `physical` 设置不能证明另一个评估入口也使用该设置。
 
 上述判断针对这两个保留的历史脚本，不能据此认定 PPT 的全部 200-rollout 结果都由这两个版本产生，也不能套用到后续 Lift/Transport 评估。
 
-Lift/Transport 后续 `evaluate.py` 显式将包装器设为 `physical`，在调用者中解码一次，并检查包装器解码次数为零和物理动作原样转发。成对审计检查两种方法的基础 DP 哈希，以及每个 episode 的模拟器初始状态哈希。已有正式记录包含每种方法每个任务 200 个 episode。
+Lift/Transport 后续 `projects/shared/lift_transport_pipeline/source/evaluate.py` 显式将包装器设为 `physical`，在调用者中解码一次，并检查包装器解码次数为零和物理动作原样转发。成对审计检查两种方法的基础 DP 哈希，以及每个 episode 的模拟器初始状态哈希。已有正式记录包含每种方法每个任务 200 个 episode。
 
 此次整理未修改训练/评估算法，也未重跑实验。性能结果应按具体脚本、运行配置、checkpoint 和输出审计记录判断。

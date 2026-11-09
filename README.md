@@ -1,58 +1,81 @@
-# visual diffusion policy
+# Visual Diffusion Policy
 
-覆盖 **Lift、Can、Square、Transport 四个视觉任务**的双相机 Diffusion Policy、视觉 DSRL-NA，以及低维教师到视觉学生的行为蒸馏代码。
+Research code for visual Diffusion Policy and reinforcement-learning-based diffusion steering on the four robosuite tasks **Lift**, **Can**, **Square**, and **Transport**.
 
-本仓库于 2026-11-09 从研究服务器 `NB-Acer-81079026` 只读导出。源码与配置按实验用途归档，原文件按字节保留。原始位置、导出时间及 SHA-256 见 [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json)。数据集、模型权重、replay buffer、视频和训练输出保留在原位置。
+The repository contains the task pipelines, visual DSRL-NA implementation, and a separate privileged-teacher-to-visual-student behavior-distillation pipeline. It preserves the source snapshots used in the experiments together with their configuration files and upstream provenance.
 
-## 方法与任务
+## Overview
 
-1. **视觉 DP**：从人类示范学习扩散策略，输入为双路 RGB 和机器人本体状态。
-2. **视觉 DP + DSRL-NA**：冻结视觉编码器和 DP 动作解码器，利用环境奖励训练初始噪声策略。物理动作价值到噪声价值的蒸馏属于官方 DSRL-NA 算法。
-3. **教师到视觉学生的行为蒸馏**：低维特权教师生成动作标签，视觉学生从预训练 DP 初始化，更新编码器与去噪器。已导出的配置使用专家 diffusion loss 加 `0.25 × teacher diffusion loss`，教师项使用有效标签子集
+Diffusion Policy predicts an action chunk from two RGB observations and the robot proprioceptive state. Visual DSRL-NA keeps the visual diffusion policy fixed and learns a policy over the initial diffusion noise using environment rewards. The DSRL-NA value target is distilled from the physical-action critic to the noise critic, so policy improvement does not require backpropagation through the full denoising chain.
 
-| 视觉任务 | 本体状态维度 | 动作维度 | 动作块 | 相机 |
-|---|---:|---:|---|---|
-| Lift | 9 | 7 | `4 × 7` | agentview、robot0_eye_in_hand |
-| Can | 9 | 7 | `4 × 7` | agentview、robot0_eye_in_hand |
-| Square | 9 | 7 | `4 × 7` | agentview、robot0_eye_in_hand |
-| Transport | 18 | 14 | `8 × 14` | shouldercamera0、shouldercamera1 |
+The repository also contains an independent behavior-distillation route. A privileged low-dimensional teacher produces action labels, and a visual student is initialized from a visual Diffusion Policy and trained with expert and teacher diffusion objectives. This route is separate from the value distillation used inside DSRL-NA.
 
-## 目录
+## Visual Tasks
 
-| 路径 | 内容 | 原服务器项目 |
-|---|---|---|
-| [projects/visual_dp_can](projects/visual_dp_can) | Can 双 RGB DP 数据处理、训练与评估配置 | `/home/yrz/dual_rgb_dp_clean` |
-| [projects/visual_dp_square](projects/visual_dp_square) | Square 图像生成、数据转换和视觉 DP 训练 | `/home/yrz/square_visual_dp_dsrl` |
-| [projects/visual_dsrl](projects/visual_dsrl) | Can/Square 视觉 DSRL-NA；通用 DSRL 框架及四任务低维配置 | `/home/yrz/visual_dsrl_na` |
-| [projects/lift_transport_visual](projects/lift_transport_visual) | Lift/Transport 视觉数据处理、DP、DSRL-NA 与成对评估 | `/home/yrz/lift_transport_visual` |
-| [projects/behavior_distillation](projects/behavior_distillation) | 教师标注、视觉学生训练、标签检查和学生评估 | `/home/yrz/dual_rgb_dp_distill` |
-| [docs/RUNNING.md](docs/RUNNING.md) | 核心入口、原运行方式与迁移要求 | — |
-| [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md) | 输入维度、动作接口、两类蒸馏和评估版本边界 | — |
-| [THIRD_PARTY.md](THIRD_PARTY.md) | 上游来源、版本与许可证位置 | — |
+| Task | Proprioception | Action | Chunk | Camera views |
+|---|---:|---:|---:|---|
+| Lift | 9D | 7D | 4 x 7 | agentview, robot0_eye_in_hand |
+| Can | 9D | 7D | 4 x 7 | agentview, robot0_eye_in_hand |
+| Square | 9D | 7D | 4 x 7 | agentview, robot0_eye_in_hand |
+| Transport | 18D | 14D | 8 x 14 | shouldercamera0, shouldercamera1 |
 
-各实验实际使用的 DSRL、DPPO 和 SB3 fork 源码保留在相应 `source/` 或 `code/` 目录。它们作为普通文件纳入版本控制，便于追溯各分支的实际实现。Lift/Transport 的项目内部目录软链接在导出时展开为普通文件，映射保存在 manifest 中。
+All visual policies use two RGB views (`6 x 96 x 96`) and proprioception only; object-state observations are excluded from the visual policy input. The visual Transport pipeline uses DSRL-NA and is distinct from the earlier low-dimensional Transport DSRL-SAC reproduction.
 
-## 从哪里开始读
+## Repository Layout
 
-- 视觉输入与物理动作执行：[visual_dsrl_env.py](projects/visual_dsrl/source/visual_dsrl_env.py)。
-- 冻结 DP、视觉编码与噪声解码：[visual_dsrl_policy.py](projects/visual_dsrl/source/visual_dsrl_policy.py)。
-- DSRL-NA 核心：[dsrl.py](projects/visual_dsrl/source/stable-baselines3/stable_baselines3/dsrl/dsrl.py)。
-- Can/Square 正式训练：[train_visual_dsrl_125k.py](projects/visual_dsrl/source/train_visual_dsrl_125k.py)。
-- Lift/Transport 流程：[run_pipeline.py](projects/lift_transport_visual/source/run_pipeline.py) 和 [evaluate.py](projects/lift_transport_visual/source/evaluate.py)。
-- 低维教师标注：[generate_dsrl_teacher_labels.py](projects/behavior_distillation/generate_dsrl_teacher_labels.py)。
-- 行为蒸馏训练器：[train_distill_diffusion_agent.py](projects/behavior_distillation/source/dppo/agent/pretrain/train_distill_diffusion_agent.py)。
-- 行为蒸馏配置：[dual_rgb_distill.yaml](projects/behavior_distillation/dual_rgb_distill.yaml)。
+```text
+projects/
+├── lift/                         # Lift task configuration
+├── can/                          # Can task configuration and visual DP pipeline
+├── square/                       # Square task configuration and visual DP pipeline
+├── transport/                    # Transport task configuration
+├── shared/
+│   ├── visual_dsrl/              # Shared visual DSRL-NA and upstream framework
+│   └── lift_transport_pipeline/  # Shared Lift/Transport data, training, evaluation code
+└── behavior_distillation/        # Privileged teacher to visual student training
+```
 
-## 环境与验证范围
+The four task directories are intentionally separate. Shared implementations remain under `projects/shared`; task-specific YAML files live under the corresponding task directory. This keeps the task boundary clear without maintaining divergent copies of common code.
 
-原实验使用 Linux、Python 3.9、CUDA、MuJoCo、Robosuite 和 Robomimic。依赖保存在各分支的 `dppo/pyproject.toml` 和 `stable-baselines3/pyproject.toml` 中。原入口包含服务器绝对路径；换机器需要配置数据、checkpoint、归一化、模拟器与 Python 路径，见 [运行说明](docs/RUNNING.md)。
+## Getting Started
 
-此次整理检查源码哈希、Python 语法、提交范围和常见凭据模式，不重新训练或执行 rollout。历史评估入口的适用范围见 [实现说明](docs/IMPLEMENTATION_NOTES.md)。
+The experiments were run on Linux with Python 3.9, CUDA, MuJoCo, Robosuite, and Robomimic. The upstream DPPO and Stable-Baselines3 forks are included in the relevant source trees. A minimal environment setup is:
 
-## 上游致谢
+```bash
+conda create -n visual-dp python=3.9 -y
+conda activate visual-dp
+pip install -e "projects/shared/visual_dsrl/source/dppo[robomimic]"
+pip install -e projects/shared/visual_dsrl/source/stable-baselines3
+```
 
-- [DSRL](https://github.com/ajwagen/dsrl)：官方 DSRL-NA / DSRL-SAC 算法与基础实现。
-- [DSRL 的 DPPO fork](https://github.com/ajwagen/dppo-dsrl) 与 [DPPO](https://github.com/irom-princeton/dppo)：扩散策略训练和视觉网络基础。
-- [DSRL 的 SB3 fork](https://github.com/ajwagen/stable-baselines3-dsrl) 与 [Stable Baselines3](https://github.com/DLR-RM/stable-baselines3)：强化学习基础设施。
+Provide the task demonstration data, normalization files, visual DP checkpoints, and DSRL checkpoints before launching an experiment.
 
-保留上游许可证和 NOTICE，项目自行编写的文件未另行指定开源许可证。
+The main entry points are:
+
+```text
+projects/shared/visual_dsrl/source/train_visual_dsrl_125k.py
+projects/shared/lift_transport_pipeline/source/run_pipeline.py
+projects/shared/lift_transport_pipeline/source/evaluate.py
+projects/behavior_distillation/source/dppo/agent/pretrain/train_distill_diffusion_agent.py
+```
+
+The original configurations contain paths to the research server and are preserved for provenance. Update those paths before running on another machine. See [docs/RUNNING.md](docs/RUNNING.md) for the task-by-task commands and required external files.
+
+## Evaluation Contract
+
+The formal Lift and Transport evaluator uses `action_input_mode: physical`: the caller decodes the selected noise once with the frozen visual policy, then forwards the resulting physical action to the environment. The paired audit uses the same base policy and initial simulator state for the DP and DSRL rollouts.
+
+The historical Can/Square evaluator scripts are preserved as source snapshots. Their action-routing assumptions are documented separately in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
+
+## Source Provenance
+
+The source snapshot was exported from the research server on 2026-11-09. File-level SHA-256 values, original paths, and the recorded upstream revisions are listed in [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) and [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Datasets, model checkpoints, replay buffers, generated videos, and training logs are intentionally excluded from this repository. They remain in the original experiment storage and must be supplied separately for reproduction.
+
+## References
+
+- [Diffusion Policy](https://github.com/real-stanford/diffusion_policy)
+- [DSRL: Steering Your Diffusion Policy with Latent Space Reinforcement Learning](https://github.com/ajwagen/dsrl)
+- [DPPO](https://github.com/irom-princeton/dppo)
+- [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)

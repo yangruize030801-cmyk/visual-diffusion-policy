@@ -19,7 +19,7 @@ The repository also contains an independent behavior-distillation route. A privi
 | Square | 9D | 7D | 4 x 7 | agentview, robot0_eye_in_hand |
 | Transport | 18D | 14D | 8 x 14 | shouldercamera0, shouldercamera1 |
 
-All visual policies use two RGB views (`6 x 96 x 96`) and proprioception only; object-state observations are excluded from the visual policy input. The visual Transport pipeline uses DSRL-NA and is distinct from the earlier low-dimensional Transport DSRL-SAC reproduction.
+All visual policies use two RGB views (`6 x 96 x 96`) and proprioception only; object-state observations are excluded from the visual policy input.
 
 ## Repository Layout
 
@@ -35,7 +35,7 @@ projects/
 └── behavior_distillation/        # Privileged teacher to visual student training
 ```
 
-The four task directories are intentionally separate. Shared implementations remain under `projects/shared`; task-specific YAML files live under the corresponding task directory. This keeps the task boundary clear without maintaining divergent copies of common code.
+The four task directories are intentionally separate. Shared implementations remain under `projects/shared`; task-specific YAML files live under the corresponding task directory.
 
 ## Getting Started
 
@@ -66,12 +66,6 @@ The original configurations contain paths to the research server and are preserv
 The formal Lift and Transport evaluator uses `action_input_mode: physical`: the caller decodes the selected noise once with the frozen visual policy, then forwards the resulting physical action to the environment. The paired audit uses the same base policy and initial simulator state for the DP and DSRL rollouts.
 
 The historical Can/Square evaluator scripts are preserved as source snapshots. Their action-routing assumptions are documented separately in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md).
-
-## Source Provenance
-
-The source snapshot was exported from the research server on 2026-11-09. File-level SHA-256 values, original paths, and the recorded upstream revisions are listed in [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) and [THIRD_PARTY.md](THIRD_PARTY.md).
-
-Datasets, model checkpoints, replay buffers, generated videos, and training logs are intentionally excluded from this repository. They remain in the original experiment storage and must be supplied separately for reproduction.
 
 ## References
 

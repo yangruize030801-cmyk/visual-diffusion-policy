@@ -1,0 +1,100 @@
+algorithm: dsrl_na
+seed: 1
+device: cuda:0
+run_dir: null
+
+base_policy_path: /home/yrz/dual_rgb_dp_clean/runs/can_dual_rgb_pretrain_mlp_ta4_td100/2026-09-19_18-56-30_42/checkpoint/state_2000.pt
+base_policy_sha256: d71f0170740ff0d45da0c91c2a6016d676481da1fc618afe58cea55e6c8db1a1
+robomimic_env_cfg_path: /home/yrz/dual_rgb_dp_clean/dual_rgb_can_env.json
+normalization_path: /home/yrz/dual_rgb_dp_clean/data/robomimic/can-dual-rgb/normalization.npz
+
+obs_dim: 9
+encoded_dim: 265
+action_dim: 7
+cond_steps: 1
+img_cond_steps: 1
+act_steps: 4
+
+env:
+  n_envs: 1
+  max_episode_steps: 300
+  reward_offset: 1
+  low_dim_keys:
+    - robot0_eef_pos
+    - robot0_eef_quat
+    - robot0_gripper_qpos
+  image_keys:
+    - agentview_image
+    - robot0_eye_in_hand_image
+
+shape_meta:
+  obs:
+    rgb:
+      shape: [6, 96, 96]
+    state:
+      shape: [9]
+  action:
+    shape: [7]
+
+train:
+  total_timesteps: 2000
+  init_rollout_steps: 1501
+  checkpoint_interval: 500
+  buffer_size: 100000
+  learning_starts: 1
+  tau: 0.005
+  actor_lr: 3.0e-4
+  batch_size: 256
+  train_freq: 1
+  utd: 20
+  noise_critic_grad_steps: 10
+  use_layer_norm: true
+  layer_size: 2048
+  num_layers: 3
+  discount: 0.99
+  ent_coef: -1
+  target_ent: 0.0
+  action_magnitude: 1.5
+  n_critics: 2
+  critic_backup_combine_type: min
+
+model:
+  _target_: model.diffusion.diffusion_eval.DiffusionEval
+  ft_denoising_steps: 0
+  predict_epsilon: true
+  denoised_clip_value: 1.0
+  randn_clip_value: 3
+  network_path: ${base_policy_path}
+  network:
+    _target_: visual_dsrl_model.EncodedVisionDiffusionMLP
+    backbone:
+      _target_: model.common.vit.VitEncoder
+      obs_shape: [3, 96, 96]
+      num_channel: 3
+      img_h: 96
+      img_w: 96
+      cfg:
+        patch_size: 8
+        depth: 1
+        embed_dim: 128
+        num_heads: 4
+        embed_style: embed2
+        embed_norm: 0
+    img_cond_steps: ${img_cond_steps}
+    augment: false
+    spatial_emb: 128
+    time_dim: 32
+    mlp_dims: [512, 512, 512]
+    residual_style: true
+    num_img: 2
+    cond_dim: 9
+    horizon_steps: ${act_steps}
+    action_dim: ${action_dim}
+  horizon_steps: ${act_steps}
+  obs_dim: ${obs_dim}
+  action_dim: ${action_dim}
+  denoising_steps: 100
+  device: ${device}
+  use_ddim: true
+  ddim_steps: 5
+  controllable_noise: true

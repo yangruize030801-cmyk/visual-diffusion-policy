@@ -1,0 +1,99 @@
+defaults:
+  - _self_
+
+hydra:
+  run:
+    dir: ${logdir}
+
+_target_: agent.pretrain.train_distill_diffusion_agent.TrainDistillDiffusionAgent
+
+name: can_dual_rgb_dsrl_distill_mlp_ta${horizon_steps}_td${denoising_steps}
+logdir: /home/yrz/dual_rgb_dp_distill/runs/${name}/${now:%Y-%m-%d}_${now:%H-%M-%S}_${seed}
+train_dataset_path: /home/yrz/dual_rgb_dp_distill/data/can_dual_rgb_dsrl_teacher_full.npz
+
+seed: 42
+device: cuda:0
+env: can_dual_rgb_distill
+obs_dim: 9
+action_dim: 7
+denoising_steps: 100
+horizon_steps: 4
+cond_steps: 1
+img_cond_steps: 1
+
+wandb: null
+
+shape_meta:
+  obs:
+    rgb:
+      shape: [6, 96, 96]
+    state:
+      shape: [9]
+  action:
+    shape: [7]
+
+train:
+  n_epochs: 300
+  batch_size: 256
+  learning_rate: 1e-5
+  weight_decay: 1e-6
+  teacher_loss_weight: 0.25
+  epoch_start_ema: 1
+  update_ema_freq: 10
+  log_freq: 1
+  save_model_freq: 100
+  lr_scheduler:
+    first_cycle_steps: 300
+    warmup_steps: 0
+    min_lr: 1e-5
+
+model:
+  _target_: model.diffusion.diffusion.DiffusionModel
+  # DiffusionModel loads the checkpoint's EMA weights only; optimizer and epoch
+  # state are intentionally not restored for visual-policy fine-tuning.
+  network_path: /home/yrz/dual_rgb_dp_clean/runs/can_dual_rgb_pretrain_mlp_ta4_td100/2026-09-19_18-56-30_42/checkpoint/state_2000.pt
+  predict_epsilon: true
+  denoised_clip_value: 1.0
+  network:
+    _target_: model.diffusion.mlp_diffusion.VisionDiffusionMLP
+    backbone:
+      _target_: model.common.vit.VitEncoder
+      obs_shape: [3, 96, 96]
+      num_channel: ${eval:'3 * ${img_cond_steps}'}
+      img_h: 96
+      img_w: 96
+      cfg:
+        patch_size: 8
+        depth: 1
+        embed_dim: 128
+        num_heads: 4
+        embed_style: embed2
+        embed_norm: 0
+    img_cond_steps: ${img_cond_steps}
+    augment: true
+    spatial_emb: 128
+    time_dim: 32
+    mlp_dims: [512, 512, 512]
+    residual_style: true
+    num_img: 2
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    horizon_steps: ${horizon_steps}
+    action_dim: ${action_dim}
+  horizon_steps: ${horizon_steps}
+  obs_dim: ${obs_dim}
+  action_dim: ${action_dim}
+  denoising_steps: ${denoising_steps}
+  device: ${device}
+
+ema:
+  decay: 0.995
+
+train_dataset:
+  _target_: agent.dataset.distill_sequence.SampleDistillDataset
+  use_img: true
+  dataset_path: ${train_dataset_path}
+  horizon_steps: ${horizon_steps}
+  cond_steps: ${cond_steps}
+  img_cond_steps: ${img_cond_steps}
+  split: train
+  device: ${device}

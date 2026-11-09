@@ -1,0 +1,94 @@
+defaults:
+- _self_
+hydra:
+  run:
+    dir: ${logdir}
+_target_: train_dp.TrainDiffusionAgent
+name: transport_dual_rgb_pretrain
+logdir: /home/yrz/lift_transport_visual/transport/runs/dp
+train_dataset_path: /home/yrz/lift_transport_visual/transport/data/processed/train
+seed: 42
+device: cuda:0
+env: transport_dual_rgb
+obs_dim: 18
+action_dim: 14
+denoising_steps: 100
+horizon_steps: 8
+cond_steps: 1
+img_cond_steps: 1
+wandb: null
+shape_meta:
+  obs:
+    rgb:
+      shape:
+      - 6
+      - 96
+      - 96
+    state:
+      shape:
+      - 18
+  action:
+    shape:
+    - 14
+train:
+  n_epochs: 2000
+  batch_size: 256
+  learning_rate: 0.0001
+  weight_decay: 1.0e-06
+  log_freq: 10
+  save_model_freq: 100
+  lr_scheduler:
+    first_cycle_steps: 2000
+    warmup_steps: 100
+    min_lr: 1.0e-05
+model:
+  _target_: model.diffusion.diffusion.DiffusionModel
+  predict_epsilon: true
+  denoised_clip_value: 1.0
+  network:
+    _target_: model.diffusion.mlp_diffusion.VisionDiffusionMLP
+    backbone:
+      _target_: model.common.vit.VitEncoder
+      obs_shape:
+      - 3
+      - 96
+      - 96
+      num_channel: ${eval:'3 * ${img_cond_steps}'}
+      img_h: 96
+      img_w: 96
+      cfg:
+        patch_size: 8
+        depth: 1
+        embed_dim: 128
+        num_heads: 4
+        embed_style: embed2
+        embed_norm: 0
+    img_cond_steps: ${img_cond_steps}
+    augment: true
+    spatial_emb: 128
+    time_dim: 32
+    mlp_dims:
+    - 512
+    - 512
+    - 512
+    residual_style: true
+    num_img: 2
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    horizon_steps: ${horizon_steps}
+    action_dim: ${action_dim}
+  horizon_steps: ${horizon_steps}
+  obs_dim: ${obs_dim}
+  action_dim: ${action_dim}
+  denoising_steps: ${denoising_steps}
+  device: ${device}
+ema:
+  decay: 0.995
+train_dataset:
+  _target_: mmap_dataset.MmapSequenceDataset
+  use_img: true
+  dataset_path: ${train_dataset_path}
+  horizon_steps: ${horizon_steps}
+  max_n_episodes: 10000
+  cond_steps: ${cond_steps}
+  img_cond_steps: ${img_cond_steps}
+  device: cpu

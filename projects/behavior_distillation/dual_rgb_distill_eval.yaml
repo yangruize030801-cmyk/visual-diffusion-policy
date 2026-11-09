@@ -1,0 +1,101 @@
+defaults:
+  - _self_
+
+hydra:
+  run:
+    dir: ${logdir}
+
+_target_: agent.eval.eval_diffusion_img_agent.EvalImgDiffusionAgent
+
+# Safe defaults run a one-environment, one-chunk smoke test. The runner below
+# supplies the checkpoint, output directory, and formal mode overrides.
+name: can_dual_rgb_distill_eval
+logdir: /home/yrz/dual_rgb_dp_distill/eval/UNSET
+base_policy_path: /home/yrz/dual_rgb_dp_distill/CHECKPOINT_REQUIRED.pt
+robomimic_env_cfg_path: /home/yrz/dual_rgb_dp_clean/dual_rgb_can_env.json
+normalization_path: /home/yrz/dual_rgb_dp_clean/data/robomimic/can-dual-rgb/normalization.npz
+
+seed: 42
+device: cuda:0
+env_name: can
+obs_dim: 9
+action_dim: 7
+denoising_steps: 100
+cond_steps: 1
+img_cond_steps: 1
+horizon_steps: 4
+act_steps: 4
+use_ddim: true
+ddim_steps: 5
+ft_denoising_steps: 0
+
+n_steps: 1
+render_num: 0
+
+env:
+  n_envs: 1
+  name: ${env_name}
+  best_reward_threshold_for_success: 1
+  max_episode_steps: 300
+  save_video: false
+  use_image_obs: true
+  wrappers:
+    robomimic_image:
+      normalization_path: ${normalization_path}
+      low_dim_keys: [robot0_eef_pos, robot0_eef_quat, robot0_gripper_qpos]
+      image_keys: [agentview_image, robot0_eye_in_hand_image]
+      shape_meta: ${shape_meta}
+    multi_step:
+      n_obs_steps: ${cond_steps}
+      n_action_steps: ${act_steps}
+      max_episode_steps: ${env.max_episode_steps}
+      reset_within_step: true
+
+shape_meta:
+  obs:
+    rgb:
+      shape: [6, 96, 96]
+    state:
+      shape: [9]
+  action:
+    shape: [7]
+
+model:
+  _target_: model.diffusion.diffusion_eval.DiffusionEval
+  ft_denoising_steps: ${ft_denoising_steps}
+  predict_epsilon: true
+  denoised_clip_value: 1.0
+  randn_clip_value: 3
+  use_ddim: ${use_ddim}
+  ddim_steps: ${ddim_steps}
+  network_path: ${base_policy_path}
+  network:
+    _target_: model.diffusion.mlp_diffusion.VisionDiffusionMLP
+    backbone:
+      _target_: model.common.vit.VitEncoder
+      obs_shape: [3, 96, 96]
+      num_channel: ${eval:'3 * ${img_cond_steps}'}
+      img_h: 96
+      img_w: 96
+      cfg:
+        patch_size: 8
+        depth: 1
+        embed_dim: 128
+        num_heads: 4
+        embed_style: embed2
+        embed_norm: 0
+    augment: false
+    spatial_emb: 128
+    time_dim: 32
+    mlp_dims: [512, 512, 512]
+    residual_style: true
+    num_img: 2
+    img_cond_steps: ${img_cond_steps}
+    cond_dim: ${eval:'${obs_dim} * ${cond_steps}'}
+    horizon_steps: ${horizon_steps}
+    action_dim: ${action_dim}
+  horizon_steps: ${horizon_steps}
+  obs_dim: ${obs_dim}
+  action_dim: ${action_dim}
+  denoising_steps: ${denoising_steps}
+  device: ${device}

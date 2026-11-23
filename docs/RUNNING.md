@@ -66,7 +66,9 @@ Before running, configure the dataset path, normalization path, base-policy chec
 
 ## Behavior Distillation
 
-The independent teacher-to-student pipeline is in `projects/behavior_distillation`:
+The [four-task student workflow](../projects/behavior_distillation/four_task/README.md) documents the dissertation's Can, Square, Lift, and Transport student experiments. It includes the saved per-task configurations, fresh student DSRL training, and the paired 200-episode evaluation commands.
+
+The original Can entry points are in `projects/behavior_distillation`:
 
 1. `generate_dsrl_teacher_labels.py` generates labels from the privileged low-dimensional teacher.
 2. `validate_full_labels.py` audits the label set.

@@ -2,7 +2,7 @@
 
 Research code for visual Diffusion Policy and reinforcement-learning-based diffusion steering on the four robosuite tasks **Lift**, **Can**, **Square**, and **Transport**.
 
-The repository contains the task pipelines, visual DSRL-NA implementation, and a separate privileged-teacher-to-visual-student behavior-distillation pipeline. It preserves the exact source code and configurations used in the experiments.
+The repository contains the task pipelines, visual DSRL-NA implementation, and the teacher-to-student distillation code and task configurations used for the dissertation. The [four-task student workflow](projects/behavior_distillation/four_task/README.md) links the distillation, student DSRL training, and paired evaluations to the reported results.
 
 ## Overview
 

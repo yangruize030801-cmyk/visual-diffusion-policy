@@ -1,0 +1,78 @@
+{
+  "can": {
+    "student_dp": {
+      "successes": 118,
+      "episodes": 200,
+      "success_rate": 0.59
+    },
+    "student_dp_plus_dsrl": {
+      "successes": 193,
+      "episodes": 200,
+      "success_rate": 0.965
+    },
+    "student_checkpoint_sha256": "42e9f44bb6275c03fddb081ac54be70ed3eef6d1ef728c099cb8b32b69de2ee1",
+    "student_dsrl_checkpoint_sha256": "53d06a6d1307d6c7d2267b8741c6119e32c9a659a703a39249b8f58029d4fc71",
+    "dsrl_config_sha256": "a326fc53064a409180f8e27953e5235677dc2fd592b10e8b0b498e042efa866a",
+    "evaluator": "projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py",
+    "evaluator_sha256": "0a3aefa91a36a30e38f55280cf09068e5240f9ae80d06c5d7404e9b07184acca",
+    "matched_initial_states": 200,
+    "single_decode_verified": true
+  },
+  "square": {
+    "student_dp": {
+      "successes": 112,
+      "episodes": 200,
+      "success_rate": 0.56
+    },
+    "student_dp_plus_dsrl": {
+      "successes": 190,
+      "episodes": 200,
+      "success_rate": 0.95
+    },
+    "student_checkpoint_sha256": "ea347ea7b277ae59c27d1beccd5175152e0497ce8069fa88119ea2a1eebc558c",
+    "student_dsrl_checkpoint_sha256": "3892a243cba1f6625992277c84fb72760de15ad9e460d936d3f8be5940a4814b",
+    "dsrl_config_sha256": "b91fa933118824fc1fb4a91def8775ff4259be56a9fa1e8fa37826bc1cfa85e2",
+    "evaluator": "projects/shared/visual_dsrl/eval_scripts/visual_paired_eval_200.py",
+    "evaluator_sha256": "0a3aefa91a36a30e38f55280cf09068e5240f9ae80d06c5d7404e9b07184acca",
+    "matched_initial_states": 200,
+    "single_decode_verified": true
+  },
+  "lift": {
+    "student_dp": {
+      "successes": 199,
+      "episodes": 200,
+      "success_rate": 0.995
+    },
+    "student_dp_plus_dsrl": {
+      "successes": 200,
+      "episodes": 200,
+      "success_rate": 1.0
+    },
+    "student_checkpoint_sha256": "75d4f8ee598f9947f28e45d0ed3df99c6659c166f808175fd6fdf0bf0d8f9f15",
+    "student_dsrl_checkpoint_sha256": "5da68f47c2c4bd1e46d622a9f73f146a963f5fe2d2631a719e9d5343dec3790c",
+    "dsrl_config_sha256": "38ba26b13e676fd2eadee92d98722eee73f789cb00d9af29a4d196ac53cec271",
+    "evaluator": "projects/shared/lift_transport_pipeline/source/evaluate.py",
+    "evaluator_sha256": "9bb630572c60cadefe3881a3542b965677726bd8272749ac927e0e2467ce3dbf",
+    "matched_initial_states": 200,
+    "single_decode_verified": true
+  },
+  "transport": {
+    "student_dp": {
+      "successes": 83,
+      "episodes": 200,
+      "success_rate": 0.415
+    },
+    "student_dp_plus_dsrl": {
+      "successes": 169,
+      "episodes": 200,
+      "success_rate": 0.845
+    },
+    "student_checkpoint_sha256": "fa91c6f61477a5aa7bdac84a95dbcf9ef26141a239ee9d1c3f074e90712f5ac8",
+    "student_dsrl_checkpoint_sha256": "70eadd13e873cec984ed5944516847ed909143ae58c132bd1a296f0ea63be400",
+    "dsrl_config_sha256": "105997586acd4bb164f9140dc9b639988ca21ea975fe101ae3454530aa566ba8",
+    "evaluator": "projects/shared/lift_transport_pipeline/source/evaluate.py",
+    "evaluator_sha256": "9bb630572c60cadefe3881a3542b965677726bd8272749ac927e0e2467ce3dbf",
+    "matched_initial_states": 200,
+    "single_decode_verified": true
+  }
+}

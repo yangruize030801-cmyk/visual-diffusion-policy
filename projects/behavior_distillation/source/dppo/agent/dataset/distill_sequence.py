@@ -81,11 +81,12 @@ class SampleDistillDataset(torch.utils.data.Dataset):
         if not selected.any():
             raise ValueError(f"split={split!r} selected no samples")
 
-        states = states[selected]
-        images = images[selected]
-        expert = expert[selected]
-        teacher = teacher[selected]
-        teacher_valid = teacher_valid[selected]
+        if not selected.all():
+            states = states[selected]
+            images = images[selected]
+            expert = expert[selected]
+            teacher = teacher[selected]
+            teacher_valid = teacher_valid[selected]
 
         if not np.isfinite(states).all():
             raise ValueError("states contain NaN or Inf")

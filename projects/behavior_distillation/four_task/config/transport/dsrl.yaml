@@ -1,0 +1,113 @@
+algorithm: dsrl_na
+seed: 1
+device: cuda:0
+run_dir: null
+base_policy_path: /home/yrz/dual_rgb_dp_distill_four_task/models/transport_student_state_300.pt
+base_policy_sha256: fa91c6f61477a5aa7bdac84a95dbcf9ef26141a239ee9d1c3f074e90712f5ac8
+robomimic_env_cfg_path: /home/yrz/lift_transport_visual/transport/config/env.json
+normalization_path: /home/yrz/lift_transport_visual/transport/data/processed/normalization.npz
+obs_dim: 18
+encoded_dim: 274
+action_dim: 14
+cond_steps: 1
+img_cond_steps: 1
+act_steps: 8
+env:
+  n_envs: 1
+  max_episode_steps: 800
+  reward_offset: 1
+  action_input_mode: physical
+  low_dim_keys:
+  - robot0_eef_pos
+  - robot0_eef_quat
+  - robot0_gripper_qpos
+  - robot1_eef_pos
+  - robot1_eef_quat
+  - robot1_gripper_qpos
+  image_keys:
+  - shouldercamera0_image
+  - shouldercamera1_image
+shape_meta:
+  obs:
+    rgb:
+      shape:
+      - 6
+      - 96
+      - 96
+    state:
+      shape:
+      - 18
+  action:
+    shape:
+    - 14
+train:
+  total_timesteps: 125000
+  init_rollout_steps: 1501
+  checkpoint_interval: 5000
+  buffer_size: 150000
+  learning_starts: 1
+  tau: 0.005
+  actor_lr: 0.0003
+  batch_size: 256
+  train_freq: 1
+  utd: 20
+  noise_critic_grad_steps: 10
+  use_layer_norm: true
+  layer_size: 2048
+  num_layers: 3
+  discount: 0.99
+  ent_coef: -1
+  target_ent: 0.0
+  action_magnitude: 1.5
+  n_critics: 2
+  critic_backup_combine_type: min
+model:
+  _target_: model.diffusion.diffusion_eval.DiffusionEval
+  ft_denoising_steps: 0
+  predict_epsilon: true
+  denoised_clip_value: 1.0
+  randn_clip_value: 3
+  network_path: /home/yrz/dual_rgb_dp_distill_four_task/models/transport_student_state_300.pt
+  network:
+    _target_: visual_dsrl_model.EncodedVisionDiffusionMLP
+    backbone:
+      _target_: model.common.vit.VitEncoder
+      obs_shape:
+      - 3
+      - 96
+      - 96
+      num_channel: 3
+      img_h: 96
+      img_w: 96
+      cfg:
+        patch_size: 8
+        depth: 1
+        embed_dim: 128
+        num_heads: 4
+        embed_style: embed2
+        embed_norm: 0
+    img_cond_steps: 1
+    augment: false
+    spatial_emb: 128
+    time_dim: 32
+    mlp_dims:
+    - 512
+    - 512
+    - 512
+    residual_style: true
+    num_img: 2
+    cond_dim: 18
+    horizon_steps: 8
+    action_dim: 14
+  horizon_steps: 8
+  obs_dim: 18
+  action_dim: 14
+  denoising_steps: 100
+  device: cuda:0
+  use_ddim: true
+  ddim_steps: 5
+  controllable_noise: true
+task: transport
+camera_keys:
+- shouldercamera0_image
+- shouldercamera1_image
